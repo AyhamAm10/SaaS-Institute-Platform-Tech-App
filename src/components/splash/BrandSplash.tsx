@@ -12,7 +12,7 @@ export function BrandSplash({ label }: { label: string }) {
     <Box fill align="center" justify="center" style={{ backgroundColor: BRAND.ink }}>
       <Stack align="center" gap="lg">
         <BrandMark size="xl" glow />
-        <Text variant="heading" tone="inverse">{BRAND.name}</Text>
+        <Text variant="heading" tone="inverse">{theme.institute?.name ?? BRAND.name}</Text>
         <ActivityIndicator color={theme.brandAccent} />
         <Text variant="caption" tone="inverse">{label}</Text>
       </Stack>

@@ -1,6 +1,6 @@
 # tech-app rules (binding, read first, always)
 
-Expo app for the **teachers** (`TEACHER`) of ONE institute (معهد جيل السلام). Arabic only, RTL. Before any work read, in the workspace `docs/`: `product/teacher-app-plan.md` (what we build and why), then `INDEX.md` and the feature doc of the area. Expo changed: check https://docs.expo.dev/versions/v57.0.0/ when unsure. The architecture mirrors `admin-dashboard` (page controllers + compound components). The visual identity is the dashboard's and is shared with `parents-app` through tokens only.
+Expo app for **teachers** (`TEACHER`). Arabic only, RTL. Before any work read `docs/product/teacher-app-plan.md`, `docs/INDEX.md` and the area feature doc in the workspace. Expo changed: check https://docs.expo.dev/versions/v57.0.0/ when unsure. The architecture mirrors `admin-dashboard` (page controllers + compound components).
 
 > These rules are a contract. If a task seems to need a break, STOP and ask; never bend a rule silently. Never `git commit` / `git push`: the owner publishes.
 
@@ -60,7 +60,7 @@ A component with more than one visual part is compound: `Card` + `Card.Header` +
 - Spacing keys `none xs sm md lg xl xxl huge`; radius keys `none sm md lg xl pill`; tones `success warning danger info neutral accent`. Components accept these KEYS, never numbers or colors.
 - A token-parity test (`src/__tests__/theme.test.ts`) pins identity against `admin-dashboard/src/theme/tokens.ts` and AA contrast pairs. Run it after touching tokens.
 - Font: Alexandria 300/400/500/600 via `expo-font`; never set `fontWeight` with it. Western digits (`core/format`). Dynamic Type stays on (capped).
-- Institute name/logo/colors from the API are NOT used for theming (one institute). A future multi-institute build swaps only `core/brand` + `core/theme/tokens.*`.
+- Institute identity is resolved in `core/brand` and mapped to semantic tokens in `core/theme`. The bundled design remains the fallback.
 
 ## 7. Data
 

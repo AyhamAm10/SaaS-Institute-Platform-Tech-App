@@ -9,6 +9,8 @@ import { enforceRTL } from '@/core/layout/rtl';
 import { ar } from '@/core/strings/ar';
 import { useAppFonts } from '@/core/theme/fonts';
 import { useTheme } from '@/core/theme/ThemeProvider';
+import { useAndroidReleaseQuery } from './useAndroidReleaseQuery';
+import { AndroidUpdateView } from './ui/AndroidUpdateView';
 
 enforceRTL();
 void SplashScreen.preventAutoHideAsync();
@@ -18,6 +20,7 @@ function SessionGate() {
   const status = useSession((s) => s.status);
   const theme = useTheme();
   const fontsReady = useAppFonts();
+  const update = useAndroidReleaseQuery();
 
   useEffect(() => {
     void restoreSession();
@@ -30,6 +33,7 @@ function SessionGate() {
 
   if (status === 'restoring' || !fontsReady) return <BrandSplash label={ar.auth.restoring} />;
   return (
+    <>
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="login" />
@@ -41,6 +45,8 @@ function SessionGate() {
         <Stack.Screen name="(app)" />
       </Stack.Protected>
     </Stack>
+    {update.release && <AndroidUpdateView {...update} release={update.release} />}
+    </>
   );
 }
 

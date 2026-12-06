@@ -1,6 +1,7 @@
 export { AppRoot } from './app-root';
 export { Avatar } from './avatar';
 export { BrandMark } from './brand-mark';
+export { AvailabilityModal } from './availability-modal';
 export { Button, IconButton } from './button';
 export type { ButtonVariant } from './button';
 export { Dialog } from './dialog';

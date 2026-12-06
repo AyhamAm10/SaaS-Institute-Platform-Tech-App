@@ -20,6 +20,7 @@ export interface ThemeTokens {
   /** Text/icon color on a brandPrimary fill. */
   onBrandPrimary: string;
   brandAccent: string;
+  onBrandAccent?: string;
   brandAccentHover: string;
   brandAccentText: string;
   brandAccentSoft: string;
