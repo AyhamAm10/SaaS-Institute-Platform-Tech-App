@@ -5,10 +5,10 @@ import { AppState, Platform } from 'react-native';
 import { get } from '@/core/api/client';
 import { API_BASE_URL } from '@/core/api/config';
 
-const APP = 'teacher';
+const APP = channel === 'institutes' ? 'institute-teacher' : 'teacher';
 const installedCode = Number(nativeBuildVersion);
 export const installedVersion = nativeApplicationVersion ?? String(installedCode);
-export const checksAndroidRelease = Platform.OS === 'android' && channel === 'preview' &&
+export const checksAndroidRelease = Platform.OS === 'android' && (channel === 'preview' || channel === 'institutes') &&
   !__DEV__ && Number.isSafeInteger(installedCode) && installedCode > 0;
 
 export interface AndroidReleaseCheck {
@@ -22,7 +22,7 @@ export function checkAndroidRelease(): Promise<AndroidReleaseCheck> {
 }
 
 export function apkDownloadUrl(path: string) {
-  return /^\/app-releases\/(parents|teacher)\/download\?versionCode=\d+$/.test(path) ? `${API_BASE_URL}${path}` : null;
+  return /^\/app-releases\/((?:institute-)?(?:parents|teacher))\/download\?versionCode=\d+$/.test(path) ? `${API_BASE_URL}${path}` : null;
 }
 
 export function watchForReleaseCheck(callback: () => void) {
