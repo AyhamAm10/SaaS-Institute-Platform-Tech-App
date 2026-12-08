@@ -23,7 +23,9 @@
     "institutes": {
       "extends": "preview",
       "channel": "institutes",
-      "env": { "APP_VARIANT": "institutes" }
+      "env": {
+        "APP_VARIANT": "institutes"
+      }
     },
     "production": {
       "extends": "base",
@@ -35,11 +37,6 @@
     }
   },
   "submit": {
-    "institutes": {
-      "extends": "preview",
-      "channel": "institutes",
-      "env": { "APP_VARIANT": "institutes" }
-    },
     "production": {}
   }
 }
