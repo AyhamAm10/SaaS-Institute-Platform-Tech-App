@@ -1,3 +1,6 @@
+import { Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { channel } from 'expo-updates';
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -19,6 +22,7 @@ void SplashScreen.preventAutoHideAsync();
 function SessionGate() {
   const status = useSession((s) => s.status);
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const fontsReady = useAppFonts();
   const update = useAndroidReleaseQuery();
 
@@ -45,6 +49,14 @@ function SessionGate() {
         <Stack.Screen name="(app)" />
       </Stack.Protected>
     </Stack>
+    {channel === 'institutes' && (
+      <Text style={{
+        backgroundColor: theme.bg, color: theme.textPrimary, fontSize: 10,
+        textAlign: 'center', writingDirection: 'ltr', paddingTop: 4, paddingBottom: Math.max(insets.bottom, 4),
+      }}>
+        Developed by Ayham Ashram
+      </Text>
+    )}
     {update.release && <AndroidUpdateView {...update} release={update.release} />}
     </>
   );

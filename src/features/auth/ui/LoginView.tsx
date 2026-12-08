@@ -1,4 +1,5 @@
 import { BrandMark, Button, Reveal, Screen, Stack, Surface, Text, TextField } from '@/components';
+import { channel } from 'expo-updates';
 import { BRAND } from '@/core/brand';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { ar } from '@/core/strings/ar';
@@ -20,7 +21,7 @@ export function LoginView({ onSubmit }: { onSubmit: () => void }) {
         <Reveal index={0}>
           <Stack align="center" gap="md" pt="huge">
             <BrandMark size="xl" glow />
-            <Text variant="title" align="center">{institute?.name ?? BRAND.name}</Text>
+            <Text variant="title" align="center">{institute?.name ?? (channel === 'institutes' ? 'تطبيق الأساتذة' : BRAND.name)}</Text>
             <Text tone="secondary" align="center">{ar.auth.subtitle}</Text>
           </Stack>
         </Reveal>
