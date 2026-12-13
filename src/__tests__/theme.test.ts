@@ -1,3 +1,4 @@
+import { instituteTokens } from '../core/theme/institute-tokens';
 import fs from 'fs';
 import path from 'path';
 import { contrast } from '@/core/theme/color';
@@ -85,5 +86,17 @@ describe('tones', () => {
     expect(toneColors(lightTokens, 'warning').fg).toBe('#A94215');
     expect(toneColors(lightTokens, 'success').solid).toBe('#2F8F5B');
     expect(toneColors(lightTokens, 'danger').solid).toBe('#C2412D');
+  });
+});
+
+describe('general institute palette', () => {
+  const fallback = { primaryColor: '#103B46', secondaryColor: '#139789' };
+  const tenant = { code: 'TEST', name: 'Test', logoUrl: '', primaryColor: '#193D63', secondaryColor: '#5265C9' };
+
+  it('uses the general palette until a custom institute palette is available', () => {
+    expect(instituteTokens(darkTokens, 'dark', undefined, fallback).blobMid).toBe('#139789');
+    expect(instituteTokens(lightTokens, 'light', { ...tenant, primaryColor: '#141416', secondaryColor: '#F16726' }, fallback).brandAccent).toBe('#139789');
+    expect(instituteTokens(lightTokens, 'light', tenant, fallback).brandAccent).toBe('#5265C9');
+    expect(instituteTokens(lightTokens, 'light').brandAccent).toBe('#F16726');
   });
 });

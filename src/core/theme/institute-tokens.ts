@@ -13,11 +13,14 @@ function foreground(color: string) {
   return luminance > 0.179 ? '#000000' : '#FFFFFF';
 }
 
-export function instituteTokens(base: ThemeTokens, scheme: 'light' | 'dark', brand?: InstituteBranding): ThemeTokens {
+export function instituteTokens(base: ThemeTokens, scheme: 'light' | 'dark', brand?: InstituteBranding, fallback?: Pick<InstituteBranding, 'primaryColor' | 'secondaryColor'>): ThemeTokens {
   const hex = /^#[0-9a-f]{6}$/i;
-  if (!brand || !hex.test(brand.primaryColor) || !hex.test(brand.secondaryColor)) return base;
-  const primary = brand.primaryColor.toUpperCase();
-  const accent = brand.secondaryColor.toUpperCase();
+  const hasCustomPalette = brand && hex.test(brand.primaryColor) && hex.test(brand.secondaryColor) &&
+    !(brand.primaryColor.toUpperCase() === '#141416' && brand.secondaryColor.toUpperCase() === '#F16726');
+  const palette = hasCustomPalette ? brand : fallback;
+  if (!palette) return base;
+  const primary = palette.primaryColor.toUpperCase();
+  const accent = palette.secondaryColor.toUpperCase();
   if (primary === '#141416' && accent === '#F16726') return base;
   const dark = scheme === 'dark';
   const action = dark ? mix(primary, '#FFFFFF', 0.55) : primary;

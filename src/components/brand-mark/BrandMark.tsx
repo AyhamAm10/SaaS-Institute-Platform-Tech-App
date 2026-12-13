@@ -1,7 +1,6 @@
 import { Image } from 'react-native';
 import { useState } from 'react';
-import { BRAND } from '@/core/brand';
-import { channel } from 'expo-updates';
+import { appBrand, isGeneralApp } from '@/core/brand/app-brand';
 import { BRAND_LOGO, INSTITUTES_LOGO } from '@/core/brand/logo';
 import { radius } from '@/core/theme/metrics';
 import { useTheme } from '@/core/theme/ThemeProvider';
@@ -17,12 +16,12 @@ export function BrandMark({ size = 'sm', glow }: Props) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
   const logo = theme.institute?.logoUrl;
   const remoteLogo = logo?.startsWith('https://') && logo !== failedLogo ? logo : null;
-  const source = remoteLogo ? { uri: remoteLogo } : channel === 'institutes' ? INSTITUTES_LOGO : BRAND_LOGO;
+  const source = remoteLogo ? { uri: remoteLogo } : isGeneralApp ? INSTITUTES_LOGO : BRAND_LOGO;
   const px = SIZE[size];
   return (
     <Box
-      width={px} height={px} accessible accessibilityRole="image" accessibilityLabel={theme.institute?.name ?? (channel === 'institutes' ? 'شعار تطبيق الأساتذة' : BRAND.logoLabel)}
-      style={{ borderRadius: px * 0.28 > radius.xl ? radius.xl : px * 0.28, overflow: 'hidden', backgroundColor: BRAND.ink, ...(glow && { boxShadow: theme.brandGlow }) }}
+      width={px} height={px} accessible accessibilityRole="image" accessibilityLabel={theme.institute?.name ?? appBrand.logoLabel}
+      style={{ borderRadius: px * 0.28 > radius.xl ? radius.xl : px * 0.28, overflow: 'hidden', backgroundColor: appBrand.ink, ...(glow && { boxShadow: theme.brandGlow }) }}
     >
       <Image source={source} onError={() => setFailedLogo(logo ?? null)} style={{ width: px, height: px }} resizeMode={remoteLogo ? 'contain' : 'cover'} />
     </Box>
