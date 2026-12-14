@@ -20,13 +20,6 @@
         "buildType": "apk"
       }
     },
-    "institutes": {
-      "extends": "preview",
-      "channel": "institutes",
-      "env": {
-        "APP_VARIANT": "institutes"
-      }
-    },
     "production": {
       "extends": "base",
       "channel": "production",

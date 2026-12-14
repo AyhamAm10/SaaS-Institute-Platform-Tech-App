@@ -1,4 +1,3 @@
-import { isGeneralApp } from './app-brand';
 import { useEffect, useState } from 'react';
 import { useLinkingURL } from 'expo-linking';
 import { useQuery } from '@tanstack/react-query';
@@ -40,7 +39,7 @@ export function useInstituteBranding() {
   const code = linkedCode || stored;
   const brand = useQuery({
     queryKey: ['institute-branding', signedIn ? 'session' : code],
-    enabled: !USE_MOCK && (signedIn || (!isGeneralApp && status === 'signedOut' && !!code)),
+    enabled: !USE_MOCK && (signedIn || (status === 'signedOut' && !!code)),
     queryFn: async () => {
       const data = await get<InstituteBranding>(signedIn ? '/institute/branding' : `/institute/branding/${code}`);
       if (/^\/institute\/branding\/[A-Z0-9-]{3,20}\/logo(?:\?v=[a-f0-9-]{36}\.(?:png|jpg|webp))?$/i.test(data.logoUrl)) {
@@ -50,5 +49,5 @@ export function useInstituteBranding() {
     },
     retry: false,
   });
-  return { brand: isGeneralApp && !signedIn ? undefined : brand.data, invitedCode: signedIn ? null : code };
+  return { brand: brand.data, invitedCode: signedIn ? null : code };
 }
