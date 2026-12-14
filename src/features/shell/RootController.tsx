@@ -1,6 +1,7 @@
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { channel } from 'expo-updates';
+import { appBrand } from '@/core/brand/app-brand';
+import { darkTokens } from '@/core/theme/tokens';
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -22,6 +23,8 @@ void SplashScreen.preventAutoHideAsync();
 function SessionGate() {
   const status = useSession((s) => s.status);
   const theme = useTheme();
+  const isLogin = status === 'signedOut';
+  const footerTheme = isLogin ? darkTokens : theme;
   const insets = useSafeAreaInsets();
   const fontsReady = useAppFonts();
   const update = useAndroidReleaseQuery();
@@ -49,18 +52,30 @@ function SessionGate() {
         <Stack.Screen name="(app)" />
       </Stack.Protected>
     </Stack>
-    {channel === 'institutes' && (
-      <Text style={{
-        backgroundColor: theme.bg, color: theme.textPrimary, fontSize: 10,
-        textAlign: 'center', writingDirection: 'ltr', paddingTop: 4, paddingBottom: Math.max(insets.bottom, 4),
-      }}>
-        Developed by Ayham Ashram
-      </Text>
-    )}
+    <Text style={[styles.credit, {
+      backgroundColor: isLogin ? appBrand.ink : theme.bg,
+      color: footerTheme.textSecondary,
+      paddingBottom: Math.max(insets.bottom, 8),
+    }]}>
+      {'تصميم وتطوير '}
+      <Text style={{ color: footerTheme.brandAccentText }}>{'\u2066Ayham Ashram\u2069'}</Text>
+    </Text>
     {update.release && <AndroidUpdateView {...update} release={update.release} />}
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  credit: {
+    fontFamily: 'Alexandria_700Bold',
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+    paddingHorizontal: 16,
+    paddingTop: 4,
+  },
+});
 
 /** Root of the app: providers (theme, server cache, gestures), then the session gate. */
 export function RootController() {
