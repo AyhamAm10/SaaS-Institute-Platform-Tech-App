@@ -1,7 +1,7 @@
 import { Image } from 'react-native';
 import { useState } from 'react';
-import { appBrand, isGeneralApp } from '@/core/brand/app-brand';
-import { BRAND_LOGO, INSTITUTES_LOGO } from '@/core/brand/logo';
+import { appBrand } from '@/core/brand/app-brand';
+import { INSTITUTES_LOGO } from '@/core/brand/logo';
 import { radius } from '@/core/theme/metrics';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { Box } from '../layout';
@@ -16,7 +16,7 @@ export function BrandMark({ size = 'sm', glow }: Props) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
   const logo = theme.institute?.logoUrl;
   const remoteLogo = logo?.startsWith('https://') && logo !== failedLogo ? logo : null;
-  const source = remoteLogo ? { uri: remoteLogo } : isGeneralApp ? INSTITUTES_LOGO : BRAND_LOGO;
+  const source = remoteLogo ? { uri: remoteLogo } : INSTITUTES_LOGO;
   const px = SIZE[size];
   return (
     <Box

@@ -1,15 +1,15 @@
 module.exports = ({ config }) => {
-  config = {
+  const profile = process.env.EAS_BUILD_PROFILE;
+  if (profile && profile !== 'institutes') {
+    throw new Error('Use the institutes build profile for the general app.');
+  }
+  const icon = './assets/brand/institute-icon.png';
+  return {
     ...config,
     experiments: {
       ...config.experiments,
       ...(process.env.EXPO_PUBLIC_WEB_BASE_URL ? { baseUrl: process.env.EXPO_PUBLIC_WEB_BASE_URL } : {}),
     },
-  };
-  if (process.env.APP_VARIANT !== 'institutes') return config;
-  const icon = './assets/brand/institute-icon.png';
-  return {
-    ...config,
     name: 'تطبيق الأساتذة',
     icon,
     android: {

@@ -3,14 +3,14 @@ import { useColorScheme } from 'react-native';
 import { useSchemePreference } from './preference';
 import { darkTokens, lightTokens, type ThemeTokens } from './tokens';
 import { useInstituteBranding, type InstituteBranding } from '@/core/brand/useInstituteBranding';
-import { generalPalette, isGeneralApp } from '@/core/brand/app-brand';
+import { generalPalette } from '@/core/brand/app-brand';
 import { instituteTokens } from './institute-tokens';
 
 export type Scheme = 'light' | 'dark';
 export interface Theme extends ThemeTokens { scheme: Scheme; institute?: InstituteBranding; invitedCode?: string | null }
 
 const build = (scheme: Scheme, institute?: InstituteBranding, invitedCode?: string | null): Theme => ({
-  scheme, institute, invitedCode, ...instituteTokens(scheme === 'dark' ? darkTokens : lightTokens, scheme, institute, isGeneralApp ? generalPalette : undefined),
+  scheme, institute, invitedCode, ...instituteTokens(scheme === 'dark' ? darkTokens : lightTokens, scheme, institute, generalPalette),
 });
 const ThemeContext = createContext<Theme>(build('light'));
 

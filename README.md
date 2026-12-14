@@ -1,6 +1,6 @@
 # tech-app
 
-Expo (SDK 57) app for the **teachers** of the institute platform (role `TEACHER`). Arabic only, RTL, one institute (معهد جيل السلام). **Status: foundation, login, Today, Timetable, Sections, More and Notifications (static) are built and verified on web in mock mode. Roll call, exams and marks are next.**
+Expo (SDK 57) app for **teachers** of the institute platform (role `TEACHER`). The general app supports multiple institutes and uses an Arabic RTL interface.
 
 ## Read first
 1. `docs/rules/core.md`: the binding rules (layers, page controller pattern, 150-line files, tokens, ESLint).
@@ -9,10 +9,29 @@ Expo (SDK 57) app for the **teachers** of the institute platform (role `TEACHER`
 4. Workspace `../CLAUDE.md` and `../docs/INDEX.md`.
 
 ## Identity
-Same visual identity as the dashboard and `parents-app` (orange `#F16726` accent, ink `#141416`, warm canvas, glass, Alexandria), shared through tokens only.
+The general identity appears before sign-in. After sign-in, the app uses the authenticated institute’s branding.
 
 ## Run
 `npm install`, then `npx expo start`. Without a backend: put `EXPO_PUBLIC_USE_MOCK=1` in `.env.local` (demo login `0933000000`, any password). Real backend: `EXPO_PUBLIC_API_URL` (see `.env.example`). Checks: `npx tsc --noEmit`, `npx expo lint` (0/0), `npm test`.
+
+## General institutes Android releases
+
+Publish from `main` for `me.ayhamashram.institute.teacher`. The EAS Update channel
+and APK build profile are both `institutes`. Use the release script from a
+clean checkout:
+
+```powershell
+./scripts/release-android.ps1 -Action Update -Message "Describe the update"
+./scripts/release-android.ps1 -Action Build
+```
+
+The APK build uses the configured EAS Firebase file and signing credentials.
+Publish the signed APK under `institute-teacher` in the platform dashboard.
+The Jeel Al-Salam APKs and OTA updates use `alsalam`.
+
+Keep the existing `eas.json` contents and CRLF line endings on `main` to preserve
+the runtime fingerprint of installed general APKs. The release script and app
+config select the general build profile independently of the legacy EAS entries.
 
 ## Git
 Remote: `https://github.com/AyhamAm10/SaaS-Institute-Platform-Tech-App.git`. The owner publishes; never commit or push from here.
