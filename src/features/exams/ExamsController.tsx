@@ -23,13 +23,14 @@ export function ExamsController() {
   const remove = useDeleteExam();
 
   const submit = useCallback(async () => {
-    const { form, editing, sections, setFormErrors, setGeneralError, setSubmitting, closeForm } = store.getState();
+    const { form, editing, sections, isSubmitting, setFormErrors, setGeneralError, setSubmitting, closeForm } = store.getState();
+    if (isSubmitting) return;
     const errors = validateExamForm(form, editing !== null);
     if (Object.keys(errors).length > 0) return setFormErrors(errors);
     setGeneralError(null);
     setSubmitting(true);
     try {
-      if (editing) await update.mutateAsync({ id: editing.id, payload: toUpdatePayload(form), scope: scopeOf(sections, editing) });
+      if (editing) await update.mutateAsync({ id: editing.id, payload: toUpdatePayload(form, editing), scope: scopeOf(sections, editing) });
       else {
         const section = sections.find((s) => String(s.sectionId) === form.sectionId);
         await create.mutateAsync({ payload: toCreatePayload(form), scope: { branchId: section?.branchId, academicYearId: section?.academicYearId } });

@@ -1,8 +1,9 @@
-import type { ExamItem, ExamPayload, ExamType, ExamUpdatePayload, MarkSheet, Paged, ResultStatus, SaveResultsPayload, SheetRow } from '../types';
+import type { ExamItem, ExamPayload, ExamSupervisor, ExamType, ExamUpdatePayload, MarkSheet, Paged, ResultStatus, SaveResultsPayload, SheetRow } from '../types';
 import { daysFromToday } from './dates';
 
 /** In-memory exams of the mock backend: edits survive navigation until the page reloads. */
 export const examTypes: ExamType[] = [{ id: 1, name: 'مذاكرة' }, { id: 2, name: 'اختبار قصير' }, { id: 3, name: 'امتحان نصفي' }];
+export const supervisors: ExamSupervisor[] = [{ id: 1, fullName: 'منى الحسن' }, { id: 2, fullName: 'هالة الخالد' }];
 
 const SECTIONS: Record<number, string> = { 3: 'التاسع - أ', 4: 'التاسع - ب', 6: 'العاشر - علمي' };
 const SUBJECTS: Record<number, string> = { 5: 'الرياضيات', 6: 'الفيزياء' };
@@ -29,6 +30,7 @@ export const statusOf = (e: Entry | undefined, pass: number): ResultStatus =>
   !e ? 'PENDING' : e.absent ? 'ABSENT' : e.mark === null ? 'PENDING' : e.mark >= pass ? 'PASSED' : 'FAILED';
 
 const withCount = (e: ExamItem): ExamItem => ({ ...e, _count: { results: marks.get(e.id)?.size ?? 0 } });
+const chosenSupervisors = (ids: number[]) => supervisors.filter(({ id }) => ids.includes(id));
 
 export function listExams(params: Record<string, unknown>): Paged<ExamItem> {
   const from = params.from ? String(params.from) : '0000';
@@ -39,7 +41,12 @@ export function listExams(params: Record<string, unknown>): Paged<ExamItem> {
 }
 
 export function createExam(body: ExamPayload): ExamItem {
-  const e = { ...item(nextId++, body.title, 0, body.sectionId, body.subjectId, body.maxMark, body.passMark), examDate: `${body.examDate}T00:00:00.000Z` };
+  const e = {
+    ...item(nextId++, body.title, 0, body.sectionId, body.subjectId, body.maxMark, body.passMark),
+    examDate: `${body.examDate}T00:00:00.000Z`,
+    needsSupervision: body.needsSupervision ?? false,
+    supervisors: chosenSupervisors(body.supervisorIds ?? []),
+  };
   exams = [e, ...exams];
   return e;
 }
@@ -48,6 +55,8 @@ export function updateExam(id: number, body: ExamUpdatePayload): ExamItem {
   exams = exams.map((e) => (e.id !== id ? e : {
     ...e, ...(body.title && { title: body.title }), ...(body.examDate && { examDate: `${body.examDate}T00:00:00.000Z` }),
     ...(body.maxMark && { maxMark: String(body.maxMark) }), ...(body.passMark && { passMark: String(body.passMark) }),
+    needsSupervision: body.needsSupervision ?? e.needsSupervision,
+    supervisors: body.needsSupervision === false ? [] : body.supervisorIds ? chosenSupervisors(body.supervisorIds) : e.supervisors,
   }));
   return withCount(exams.find((e) => e.id === id) as ExamItem);
 }

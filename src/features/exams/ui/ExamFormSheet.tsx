@@ -2,6 +2,7 @@ import { Button, DateField, SelectField, Sheet, Stack, Text, TextField } from '@
 import { ar } from '@/core/strings/ar';
 import { useExamsMirror } from '../store/exams.store';
 import { subjectOptions } from '../utils/exam-days';
+import { ExamSupervisionFields } from './ExamSupervisionFields';
 
 /** Create / edit sheet. Section and subject are chips of my own assignments and are fixed when editing. */
 export function ExamFormSheet({ onSubmit }: { onSubmit: () => void }) {
@@ -40,6 +41,7 @@ export function ExamFormSheet({ onSubmit }: { onSubmit: () => void }) {
         />
         <TextField label={ar.exams.maxMark} value={form.maxMark} onChangeText={(v) => setField('maxMark', v)} keyboardType="decimal-pad" error={errors.maxMark || undefined} ltr />
         <TextField label={ar.exams.passMark} value={form.passMark} onChangeText={(v) => setField('passMark', v)} keyboardType="decimal-pad" error={errors.passMark || undefined} ltr />
+        <ExamSupervisionFields />
         {generalError ? <Text tone="danger" accessibilityRole="alert">{generalError}</Text> : null}
       </Sheet.Content>
       <Sheet.Footer>

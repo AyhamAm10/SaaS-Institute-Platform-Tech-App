@@ -16,6 +16,9 @@ export function createExamsStore() {
     refetch: () => undefined,
     sections: [],
     examTypes: [],
+    supervisorOptions: null,
+    supervisorOptionsFailed: false,
+    retrySupervisorOptions: () => undefined,
     today: '',
     academicYearId: null,
 

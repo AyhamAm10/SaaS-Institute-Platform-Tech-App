@@ -2,6 +2,7 @@
 export type ResultStatus = 'PENDING' | 'PASSED' | 'FAILED' | 'ABSENT';
 
 export interface ExamType { id: number; name: string }
+export interface ExamSupervisor { id: number; fullName: string }
 
 export interface ExamItem {
   id: number;
@@ -18,6 +19,8 @@ export interface ExamItem {
   subject: { id: number; name: string };
   examType: ExamType | null;
   _count: { results: number };
+  needsSupervision?: boolean;
+  supervisors?: ExamSupervisor[];
 }
 
 export interface Paged<T> { data: T[]; total: number; page: number; limit: number; totalPages: number }
@@ -30,6 +33,8 @@ export interface ExamPayload {
   examDate: string;
   maxMark: number;
   passMark: number;
+  needsSupervision?: boolean;
+  supervisorIds?: number[];
 }
 
 /** Section and subject never change after creation. */

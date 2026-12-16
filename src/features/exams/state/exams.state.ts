@@ -1,4 +1,4 @@
-import type { ExamItem, ExamType, Paged, TeacherSection } from '@/core/api/types';
+import type { ExamItem, ExamSupervisor, ExamType, Paged, TeacherSection } from '@/core/api/types';
 import type { ExamsTab } from '../api/exams.api';
 import type { ExamForm, ExamFormErrors } from '../utils/exam-form.utils';
 
@@ -12,6 +12,9 @@ export interface ExamsState {
   refetch: () => unknown;
   sections: TeacherSection[];
   examTypes: ExamType[];
+  supervisorOptions: ExamSupervisor[] | null;
+  supervisorOptionsFailed: boolean;
+  retrySupervisorOptions: () => unknown;
   /** Local date of today and the current academic year (from the session). */
   today: string;
   academicYearId: number | null;
@@ -39,5 +42,6 @@ export interface ExamsState {
   closeDelete: () => void;
   setDeleteError: (error: string | null) => void;
   setDeleting: (value: boolean) => void;
-  sync: (payload: Partial<Pick<ExamsState, 'list' | 'isPending' | 'isError' | 'error' | 'refetch' | 'sections' | 'examTypes' | 'today' | 'academicYearId'>>) => void;
+  sync: (payload: Partial<Pick<ExamsState, 'list' | 'isPending' | 'isError' | 'error' | 'refetch' | 'sections' | 'examTypes' |
+    'supervisorOptions' | 'supervisorOptionsFailed' | 'retrySupervisorOptions' | 'today' | 'academicYearId'>>) => void;
 }

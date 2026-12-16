@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { get, patch, post, remove, type RequestScope } from '@/core/api/client';
-import type { ExamItem, ExamPayload, ExamType, ExamUpdatePayload, Paged } from '@/core/api/types';
+import type { ExamItem, ExamPayload, ExamSupervisor, ExamType, ExamUpdatePayload, Paged } from '@/core/api/types';
 
 export const examsKeys = {
   all: ['teacher', 'exams'] as const,
@@ -29,6 +30,22 @@ function shiftBack(ymd: string): string {
 
 export function useExamTypesQuery() {
   return useQuery({ queryKey: examsKeys.types, queryFn: () => get<ExamType[]>('/teacher/exam-types'), staleTime: 10 * 60_000 });
+}
+
+export function useExamSupervisorsQuery(instituteId: number | null, formOpen: boolean) {
+  return useQuery({
+    queryKey: [...examsKeys.all, 'supervisors', instituteId],
+    enabled: formOpen && instituteId !== null,
+    queryFn: async () => {
+      try {
+        return await get<ExamSupervisor[]>('/exams/supervisors');
+      } catch (error: unknown) {
+        const status = isAxiosError(error) ? error.response?.status : undefined;
+        if (status === 403 || status === 404) return null;
+        throw error;
+      }
+    },
+  });
 }
 
 /** Lists, the sheet and Today's pending / upcoming blocks all change with an exam. */

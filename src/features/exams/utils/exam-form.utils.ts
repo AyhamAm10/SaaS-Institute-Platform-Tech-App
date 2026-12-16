@@ -10,11 +10,16 @@ export interface ExamForm {
   examDate: string;
   maxMark: string;
   passMark: string;
+  needsSupervision: boolean;
+  supervisorIds: number[];
 }
 
 export type ExamFormErrors = Partial<Record<keyof ExamForm, string>>;
 
-export const EMPTY_EXAM_FORM: ExamForm = { title: '', sectionId: null, subjectId: null, examTypeId: null, examDate: '', maxMark: '100', passMark: '50' };
+export const EMPTY_EXAM_FORM: ExamForm = {
+  title: '', sectionId: null, subjectId: null, examTypeId: null, examDate: '',
+  maxMark: '100', passMark: '50', needsSupervision: false, supervisorIds: [],
+};
 
 /** Local date of an exam (the server sends an ISO instant at UTC midnight). */
 export const examDay = (exam: Pick<ExamItem, 'examDate'>): string => exam.examDate.slice(0, 10);
@@ -28,6 +33,8 @@ export function examFormFrom(exam: ExamItem): ExamForm {
     examDate: examDay(exam),
     maxMark: String(Number(exam.maxMark)),
     passMark: String(Number(exam.passMark)),
+    needsSupervision: exam.needsSupervision ?? false,
+    supervisorIds: exam.supervisors?.map(({ id }) => id) ?? [],
   };
 }
 
@@ -51,6 +58,7 @@ export function validateExamForm(form: ExamForm, isEdit: boolean): ExamFormError
   if (max === null) errors.maxMark = ar.exams.invalidMark;
   if (pass === null) errors.passMark = ar.exams.invalidMark;
   else if (max !== null && pass > max) errors.passMark = ar.exams.passAboveMax;
+  if (form.needsSupervision && form.supervisorIds.length > 50) errors.supervisorIds = ar.exams.supervisorLimit;
   return errors;
 }
 
@@ -63,15 +71,21 @@ export function toCreatePayload(form: ExamForm): ExamPayload {
     examDate: form.examDate,
     maxMark: parsePositive(form.maxMark) as number,
     passMark: parsePositive(form.passMark) as number,
+    ...(form.needsSupervision && { needsSupervision: true, supervisorIds: form.supervisorIds }),
   };
 }
 
-export function toUpdatePayload(form: ExamForm): ExamUpdatePayload {
+export function toUpdatePayload(form: ExamForm, exam?: ExamItem): ExamUpdatePayload {
+  const selected = form.needsSupervision ? form.supervisorIds : [];
+  const assigned = exam?.supervisors ?? [];
+  const supervisionChanged = form.needsSupervision !== (exam?.needsSupervision ?? false) ||
+    (form.needsSupervision && (selected.length !== assigned.length || assigned.some(({ id }) => !selected.includes(id))));
   return {
     examTypeId: form.examTypeId ? Number(form.examTypeId) : null,
     title: form.title.trim(),
     examDate: form.examDate,
     maxMark: parsePositive(form.maxMark) as number,
     passMark: parsePositive(form.passMark) as number,
+    ...(supervisionChanged && { needsSupervision: form.needsSupervision, supervisorIds: selected }),
   };
 }

@@ -1,5 +1,5 @@
 import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
-import { createExam, deleteExam, examTypes, listExams, saveSheet, sheetOf, updateExam } from './exams';
+import { createExam, deleteExam, examTypes, listExams, saveSheet, sheetOf, supervisors, updateExam } from './exams';
 import { teacherMe } from './me';
 import { notificationsRoute } from './notifications';
 import { overview, sections, timetable } from './study';
@@ -70,5 +70,6 @@ export const mockAdapter: AxiosAdapter = async (config) => {
   if (url.endsWith('/teacher/timetable')) return ok(config, timetable);
   if (url.endsWith('/teacher/sections')) return ok(config, sections);
   if (url.endsWith('/teacher/exam-types')) return ok(config, examTypes);
+  if (url.endsWith('/exams/supervisors')) return ok(config, supervisors);
   return examRoute(method, url, body, config) ?? fail(config, 404, 'not found');
 };

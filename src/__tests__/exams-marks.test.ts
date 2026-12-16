@@ -79,6 +79,14 @@ describe('exam form', () => {
     const form = examFormFrom({ id: 1, sectionId: 3, subjectId: 5, examTypeId: null, title: 'ت', examDate: '2026-11-24T00:00:00.000Z', maxMark: '100.00', passMark: '50', section: { id: 3, name: 'أ', academicYearId: 1 }, subject: { id: 5, name: 'ر' }, examType: null, _count: { results: 0 } });
     expect(form).toEqual(expect.objectContaining({ examDate: '2026-11-24', maxMark: '100', passMark: '50', examTypeId: null }));
   });
+  it('only writes supervision fields when creating supervised exams or changing assignments', () => {
+    const exam = { ...sheetOf(18).exam, needsSupervision: true, supervisors: [{ id: 2, fullName: 'هالة' }] };
+    const form = examFormFrom(exam);
+    expect(toCreatePayload(form)).toMatchObject({ needsSupervision: true, supervisorIds: [2] });
+    expect(toUpdatePayload({ ...form, title: 'عنوان آخر' }, exam)).not.toHaveProperty('supervisorIds');
+    expect(toUpdatePayload({ ...form, supervisorIds: [] }, exam)).toMatchObject({ needsSupervision: true, supervisorIds: [] });
+    expect(toUpdatePayload({ ...form, needsSupervision: false }, exam)).toMatchObject({ needsSupervision: false, supervisorIds: [] });
+  });
   it('parses positive numbers with at most two decimals', () => {
     expect(parsePositive('12,5')).toBe(12.5);
     expect(parsePositive('0')).toBeNull();
