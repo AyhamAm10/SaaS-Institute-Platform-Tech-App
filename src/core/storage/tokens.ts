@@ -1,3 +1,4 @@
+import { stopLocal } from '../tracking/session';
 import type { AuthTokens } from '@/core/api/types';
 import { kvDelete, kvGet, kvSet } from './kv';
 
@@ -23,5 +24,6 @@ export async function saveTokens(tokens: AuthTokens): Promise<void> {
 
 export async function clearTokens(): Promise<void> {
   cache = null;
+  await stopLocal().catch(() => undefined);
   await Promise.all([kvDelete(ACCESS), kvDelete(REFRESH)]);
 }

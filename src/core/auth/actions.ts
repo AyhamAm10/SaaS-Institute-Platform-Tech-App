@@ -1,3 +1,4 @@
+import { stopSharing } from '../tracking/location';
 import { changePassword, fetchAccountState, fetchMe, login, logoutRequest } from '@/core/api/auth.api';
 import { setAuthFailureHandler } from '@/core/api/client';
 import type { ChangePasswordInput, LoginInput } from '@/core/api/types';
@@ -67,6 +68,7 @@ export async function changePasswordAndContinue(input: ChangePasswordInput): Pro
 
 export async function signOut(): Promise<void> {
   await releasePushDevice();
+  await stopSharing().catch(() => undefined);
   await logoutRequest();
   await clearTokens();
   queryClient.clear();

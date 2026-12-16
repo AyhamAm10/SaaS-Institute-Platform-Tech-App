@@ -3,6 +3,7 @@ import type { TeacherMe } from '@/core/api/types';
 import { ar } from '@/core/strings/ar';
 import type { SchemePreference } from '@/core/theme/preference';
 import { useMoreMirror } from '../store/more.store';
+import { TrackingController } from '@/features/tracking/TrackingController';
 import { AppearanceCard } from './AppearanceCard';
 import { LogoutDialog } from './LogoutDialog';
 import { ProfileCard } from './ProfileCard';
@@ -25,6 +26,7 @@ export function MoreView({ me, version, preference, onPreference, onNotification
       <Screen.Body>
         {me ? <Reveal index={0}><ProfileCard me={me} /></Reveal> : null}
         <Reveal index={1}><AppearanceCard value={preference} onChange={onPreference} /></Reveal>
+        {me ? <TrackingController /> : null}
         <Reveal index={2}>
           <Surface padding="md" gap="xs">
             <ListItem onPress={onNotifications} label={ar.more.notifications}>
