@@ -83,6 +83,7 @@ export const exams = {
   type: 'النوع',
   date: 'تاريخ المذاكرة',
   datePlaceholder: 'اختر التاريخ',
+  weight: 'وزن التقييم في المحصّلة',
   maxMark: 'العلامة العظمى',
   passMark: 'علامة النجاح',
   save: 'حفظ',

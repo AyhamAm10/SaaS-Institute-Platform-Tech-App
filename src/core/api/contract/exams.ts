@@ -13,6 +13,7 @@ export interface ExamItem {
   /** ISO instant at UTC midnight: use the first 10 characters as the local date. */
   examDate: string;
   /** Decimals come as strings or numbers depending on the layer: always read with Number(). */
+  weight?: number | string;
   maxMark: string | number;
   passMark: string | number;
   section: { id: number; name: string; academicYearId: number };
@@ -31,6 +32,7 @@ export interface ExamPayload {
   examTypeId?: number | null;
   title: string;
   examDate: string;
+  weight?: number;
   maxMark: number;
   passMark: number;
   needsSupervision?: boolean;
@@ -41,6 +43,7 @@ export interface ExamPayload {
 export type ExamUpdatePayload = Partial<Omit<ExamPayload, 'sectionId' | 'subjectId'>>;
 
 export interface SheetRow {
+  finalMark?: number | null; subjectMax?: number; contribution?: number | null;
   student: { id: number; fullName: string; familyName: string | null };
   /** false = not on the sheet any more (e.g. transferred) but kept because they have a mark. */
   eligible: boolean;

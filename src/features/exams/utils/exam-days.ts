@@ -14,8 +14,8 @@ export function localToday(now: Date = new Date()): string {
 export const examDateLabel = (exam: Pick<ExamItem, 'examDate'>): string => formatDayMonth(examDay(exam));
 
 /** "العلامة العظمى 100 · النجاح 50". */
-export function examMarksLabel(exam: Pick<ExamItem, 'maxMark' | 'passMark'>): string {
-  return ar.exams.marks(String(Number(exam.maxMark)), String(Number(exam.passMark)));
+export function examMarksLabel(exam: Pick<ExamItem, 'maxMark' | 'passMark' | 'weight'>): string {
+  return ar.exams.marks(String(Number(exam.maxMark)), String(Number(exam.passMark))) + ' · ' + ar.exams.weight + ' ' + Number(exam.weight ?? 1);
 }
 
 /** Subjects the teacher teaches in the chosen section (the chips of the subject field). */

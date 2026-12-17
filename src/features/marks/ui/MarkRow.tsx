@@ -19,6 +19,9 @@ export function MarkRow({ row, exam }: Props) {
       <Row justify="between" gap="sm" align="center">
         <Stack fill gap="none">
           <Text variant="label" numberOfLines={1}>{row.student.fullName}</Text>
+          {row.finalMark != null && <Text variant="caption" tone="muted">
+            المحصّلة المحفوظة {row.finalMark} من {row.subjectMax} · مساهمة التقييم {row.contribution ?? '—'}
+          </Text>}
           {row.eligible ? null : <Text variant="caption" tone="muted">{ar.marks.noStudents}</Text>}
         </Stack>
         <StatusPill label={ar.marks.status[status]} tone={STATUS_TONE[status]} />

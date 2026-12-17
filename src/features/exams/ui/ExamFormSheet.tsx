@@ -40,6 +40,7 @@ export function ExamFormSheet({ onSubmit }: { onSubmit: () => void }) {
           confirmLabel={ar.exams.pickDate} previousLabel={ar.exams.previousMonth} nextLabel={ar.exams.nextMonth} error={errors.examDate || undefined}
         />
         <TextField label={ar.exams.maxMark} value={form.maxMark} onChangeText={(v) => setField('maxMark', v)} keyboardType="decimal-pad" error={errors.maxMark || undefined} ltr />
+        <TextField label={ar.exams.weight} value={form.weight ?? '1'} onChangeText={v => setField('weight', v)} keyboardType="decimal-pad" error={errors.weight || undefined} ltr />
         <TextField label={ar.exams.passMark} value={form.passMark} onChangeText={(v) => setField('passMark', v)} keyboardType="decimal-pad" error={errors.passMark || undefined} ltr />
         <ExamSupervisionFields />
         {generalError ? <Text tone="danger" accessibilityRole="alert">{generalError}</Text> : null}
