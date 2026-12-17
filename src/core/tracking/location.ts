@@ -4,6 +4,8 @@ import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 import { api } from '../api/client';
+import { useSession } from '../auth/store';
+import { kvDelete, kvGet, kvSet } from '../storage/kv';
 import { currentTokens, loadTokens } from '../storage/tokens';
 import { tracking as labels } from '../strings/tracking';
 import { saveSession, session, stopLocal, task, type Session } from './session';
@@ -24,7 +26,7 @@ let lastSent = 0;
 let sending = false;
 async function upload(location: Location.LocationObject) {
   const active = await session();
-  if (!active || active.expiresAt <= Date.now()) return endTask();
+  if (!active || (active.expiresAt != null && active.expiresAt <= Date.now())) return endTask();
   if (sending || Date.now() - lastSent < 55000) return;
   sending = true;
   try {
@@ -47,28 +49,54 @@ async function upload(location: Location.LocationObject) {
 
 if (Platform.OS === 'android') {
   TaskManager.defineTask<{ locations: Location.LocationObject[] }>(task, async ({ data, error }) => {
-    if (error) return endTask();
+    if (error) {
+      if (!(await Location.getBackgroundPermissionsAsync()).granted) {
+        await stopSharing().catch(() => undefined);
+        listeners.forEach(listener => listener(false));
+      }
+      return;
+    }
     const fix = data?.locations?.at(-1);
     if (fix) await upload(fix).catch(() => undefined);
   });
 }
 
-export async function stopSharing() {
-  const current = await session();
-  if (!current) return;
-  await stopLocal();
-  await api.post('/tracking/stop', { sessionId: current.sessionId });
+function stopKey() {
+  const me = useSession.getState().me;
+  return ['sharing-pending-stop', me?.institute.id, me?.teacher.id].join('-');
+}
+export async function retryStop(pendingStop = stopKey()) {
+  const sessionId = await kvGet(pendingStop);
+  if (!sessionId) return;
+  await api.post('/tracking/stop', { sessionId });
+  if (await kvGet(pendingStop) === sessionId) await kvDelete(pendingStop);
 }
 
-export async function startSharing() {
+export async function stopSharing() {
+  const pendingStop = stopKey();
+  const current = await session();
+  if (current) {
+    await kvSet(pendingStop, current.sessionId);
+    await stopLocal();
+  }
+  await retryStop(pendingStop);
+}
+
+export async function startSharing(stillSignedIn = () => true) {
   if (!(await Location.hasServicesEnabledAsync()) ||
       !(await Notifications.requestPermissionsAsync()).granted ||
       !(await Location.requestForegroundPermissionsAsync()).granted ||
       !(await Location.requestBackgroundPermissionsAsync()).granted) return labels.permission;
-  const { data } = await api.post<Session & { enabled: boolean }>('/tracking/start');
+  if (!stillSignedIn()) return labels.failed;
+  const { data } = await api.post<Session & { enabled: boolean }>('/tracking/start?mode=continuous');
   if (!data.enabled) return labels.off;
+  return runSharing(data);
+}
+
+async function runSharing(data: Session) {
+  const { sessionId, expiresAt } = data;
   try {
-    await saveSession(data);
+    await saveSession({ sessionId, expiresAt });
     if ((await session())?.sessionId !== data.sessionId || !currentTokens()) {
       await stopLocal();
       return labels.failed;
@@ -88,12 +116,26 @@ export async function startSharing() {
   }
 }
 
+export async function resumeSharing() {
+  const active = await session();
+  if (!active || active.expiresAt !== null) return false;
+  if (await Location.hasStartedLocationUpdatesAsync(task)) return true;
+  if (!(await Location.getBackgroundPermissionsAsync()).granted ||
+      !(await Location.getForegroundPermissionsAsync()).granted ||
+      !(await Notifications.getPermissionsAsync()).granted) {
+    await stopSharing();
+    return false;
+  }
+  if ((await session())?.sessionId === active.sessionId) await runSharing(active);
+  return true;
+}
+
 export async function localExpiry() {
   const active = await session();
   if (!active) return null;
-  if (active.expiresAt <= Date.now() || !(await Location.hasStartedLocationUpdatesAsync(task))) {
+  if ((active.expiresAt != null && active.expiresAt <= Date.now()) || !(await Location.hasStartedLocationUpdatesAsync(task))) {
     await stopLocal();
     return null;
   }
-  return active.expiresAt;
+  return active.expiresAt ?? true;
 }
